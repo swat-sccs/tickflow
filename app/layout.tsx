@@ -5,7 +5,6 @@ import Header from "@/components/app-header";
 import {
   SidebarInset,
   SidebarProvider,
-  SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Raleway } from "next/font/google";
 import "./globals.css";
@@ -24,7 +23,7 @@ export default function Layout({
     <html lang="en" className="h-svh" suppressHydrationWarning>
       <head />
       <body
-        className={`${raleway.variable} flex h-svh flex-col bg-background text-foreground font-sans [--app-header-height:3.5rem]`}
+        className={`${raleway.variable} flex h-svh flex-col bg-background text-foreground font-sans [--app-header-height:3.75rem]`}
       >
         <ThemeProvider attribute="class" defaultTheme="system">
           <Header />

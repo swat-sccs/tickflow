@@ -20,6 +20,6 @@ export async function GET(request: NextRequest) {
 
   return Response.json({
     projects,
-    tasks: tasks.map((t) => ({ id: t.id, title: t.title, projectSlug: t.project.slug })),
+    tasks: tasks.map((t) => ({ id: t.id, title: t.title, projectId: t.project.id })),
   });
 }

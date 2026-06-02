@@ -325,7 +325,7 @@ export default async function MembersPage() {
                     {member.projectMembers.map((pm) => (
                       <Link
                         key={pm.projectId}
-                        href={`/projects/${pm.project.slug}`}
+                        href={`/projects/${pm.projectId}`}
                       >
                         <Badge
                           variant={pm.role === "lead" ? "default" : "secondary"}

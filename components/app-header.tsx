@@ -27,7 +27,7 @@ const shareTech = Share_Tech({
 
 type SearchResults = {
   projects: { slug: string; title: string; id: number }[];
-  tasks: { id: number; title: string; projectSlug: string }[];
+  tasks: { id: number; title: string; projectId: number }[];
 };
 
 function SearchBar() {
@@ -103,7 +103,7 @@ function SearchBar() {
                   key={t.id}
                   className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
                   onMouseDown={() => {
-                    router.push(`/projects/${t.projectSlug}`);
+                    router.push(`/projects/${t.projectId}`);
                     setQuery("");
                     setOpen(false);
                   }}
