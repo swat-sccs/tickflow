@@ -29,8 +29,11 @@ const priorityIcon = {
 } satisfies Record<Priority, React.ReactNode>;
 
 export default async function ProjectItem({ params }: ProjectItemProps) {
-  const { proj_id } = await params; //Not necesarily a number
-  const project_index = Number(proj_id); //Ensures its a number
+  const { proj_id } = await params;
+  // Projects are addressed by numeric id; anything else is a 404, not a
+  // Prisma validation error (500).
+  if (!/^\d{1,9}$/.test(proj_id)) notFound();
+  const project_index = Number(proj_id);
 
   {
     /* Previously use project slug, but the url would break it because

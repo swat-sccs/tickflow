@@ -106,7 +106,7 @@ export default async function MyIssues() {
                     <div className="flex flex-wrap gap-1">
                       {task.assignees.map((a) => (
                         <Badge
-                          key={a.user.name}
+                          key={a.userId}
                           variant="outline"
                           className="text-xs"
                         >

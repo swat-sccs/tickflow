@@ -20,8 +20,8 @@ type RecentTask = {
   title: string;
   status: Status;
   createdAt: Date;
-  project: { title: string; slug: string };
-  assignees: { user: { name: string } }[];
+  project: { id: number; title: string };
+  assignees: { userId: number; user: { name: string } }[];
 };
 
 type UserStat = {
@@ -87,7 +87,7 @@ export function ActivityTabs({
                   <TableCell className="font-medium">{task.title}</TableCell>
                   <TableCell>
                     <Link
-                      href={`/projects/${task.project.slug}`}
+                      href={`/projects/${task.project.id}`}
                       className="text-xs text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
                     >
                       {task.project.title}
@@ -102,7 +102,7 @@ export function ActivityTabs({
                     ) : (
                       <div className="flex gap-1">
                         {task.assignees.map(a => (
-                          <Avatar key={a.user.name} className="size-6">
+                          <Avatar key={a.userId} className="size-6" title={a.user.name}>
                             <AvatarFallback className="text-[10px]">
                               {initials(a.user.name)}
                             </AvatarFallback>

@@ -13,7 +13,7 @@ type Task = {
   priority: Priority;
   status: Status;
   project: { title: string };
-  assignees: { user: { name: string } }[];
+  assignees: { userId: number; user: { name: string } }[];
 };
 
 type Column = { status: Status; label: string; color: string };
@@ -46,7 +46,7 @@ function KanItem({ task, onDragStart }: { task: Task; onDragStart: (task: Task) 
         <CardContent className="px-4 pb-0">
           <AvatarGroup>
             {task.assignees.slice(0, 4).map(a => (
-              <Avatar key={a.user.name} size="sm">
+              <Avatar key={a.userId} size="sm" title={a.user.name}>
                 <AvatarFallback className="text-[10px]">
                   {initials(a.user.name)}
                 </AvatarFallback>
