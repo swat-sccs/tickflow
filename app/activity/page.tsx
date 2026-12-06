@@ -7,7 +7,7 @@ export default async function ActivityPage() {
   const [recentTasks, users] = await Promise.all([
     prisma.task.findMany({
       include: {
-        project: { select: { title: true, slug: true } },
+        project: { select: { id: true, title: true } },
         assignees: { include: { user: { select: { name: true } } } },
       },
       orderBy: { createdAt: "desc" },

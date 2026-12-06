@@ -22,7 +22,7 @@ export default async function Board() {
       priority: true,
       status: true,
       project: { select: { title: true } },
-      assignees: { select: { user: { select: { name: true } } } },
+      assignees: { select: { userId: true, user: { select: { name: true } } } },
     },
     orderBy: { createdAt: "desc" },
   });
