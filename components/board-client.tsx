@@ -6,6 +6,14 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarGroup } from "@/components/ui/avatar";
 import { Priority, Status } from "@prisma/client";
 import { updateTaskStatus } from "@/actions/actions";
+import { MoreHorizontal } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 type Task = {
   id: number;
@@ -28,7 +36,61 @@ function initials(name: string) {
   return name.split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2);
 }
 
-function KanItem({ task, onDragStart }: { task: Task; onDragStart: (task: Task) => void }) {
+// Drag and drop needs a mouse; this menu lets keyboard and touch users move
+// cards too.
+function MoveMenu({
+  task,
+  columns,
+  onMove,
+}: {
+  task: Task;
+  columns: Column[];
+  onMove: (task: Task, toStatus: Status) => void;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          aria-label={`Move "${task.title}"`}
+          className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <MoreHorizontal className="size-4" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuLabel>Move to</DropdownMenuLabel>
+        {columns
+          .filter(col => col.status !== task.status)
+          .map(col => (
+            <DropdownMenuItem
+              key={col.status}
+              onSelect={() => onMove(task, col.status)}
+              className="flex items-center gap-2"
+            >
+              <span
+                className="size-2 rounded-full shrink-0"
+                style={{ backgroundColor: col.color }}
+              />
+              {col.label}
+            </DropdownMenuItem>
+          ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function KanItem({
+  task,
+  columns,
+  onDragStart,
+  onMove,
+}: {
+  task: Task;
+  columns: Column[];
+  onDragStart: (task: Task) => void;
+  onMove: (task: Task, toStatus: Status) => void;
+}) {
   return (
     <Card
       className="w-full rounded-xl pt-0 pb-2 bg-background/80 cursor-grab active:cursor-grabbing active:opacity-50"
@@ -38,7 +100,10 @@ function KanItem({ task, onDragStart }: { task: Task; onDragStart: (task: Task) 
       <CardHeader className="items-start gap-1.5 px-4 pt-4">
         <p className="flex w-full items-center text-xs font-medium text-muted-foreground">
           <span className="truncate">{task.project.title}</span>
-          <span className="ml-auto">{priorityIcon[task.priority]}</span>
+          <span className="ml-auto flex items-center gap-1">
+            {priorityIcon[task.priority]}
+            <MoveMenu task={task} columns={columns} onMove={onMove} />
+          </span>
         </p>
         <CardTitle className="text-sm leading-snug">{task.title}</CardTitle>
       </CardHeader>
@@ -60,14 +125,16 @@ function KanItem({ task, onDragStart }: { task: Task; onDragStart: (task: Task) 
 }
 
 function KanColumn({
-  label, color, tasks, status, onDragStart, onDrop,
+  label, color, tasks, status, columns, onDragStart, onDrop, onMove,
 }: {
   label: string;
   color: string;
   tasks: Task[];
   status: Status;
+  columns: Column[];
   onDragStart: (task: Task) => void;
   onDrop: (toStatus: Status) => void;
+  onMove: (task: Task, toStatus: Status) => void;
 }) {
   const [isDragOver, setIsDragOver] = useState(false);
 
@@ -88,7 +155,13 @@ function KanColumn({
       </CardHeader>
       <CardContent className="flex flex-col gap-3 px-2 py-3 min-h-16">
         {tasks.map(task => (
-          <KanItem key={task.id} task={task} onDragStart={onDragStart} />
+          <KanItem
+            key={task.id}
+            task={task}
+            columns={columns}
+            onDragStart={onDragStart}
+            onMove={onMove}
+          />
         ))}
         {tasks.length === 0 && (
           <p className="text-xs text-muted-foreground text-center py-4">No tickets</p>
@@ -114,11 +187,14 @@ export function BoardClient({ tasks, columns }: {
     draggedTask.current = task;
   }
 
-  async function handleDrop(toStatus: Status) {
+  function handleDrop(toStatus: Status) {
     const task = draggedTask.current;
-    if (!task || task.status === toStatus) return;
     draggedTask.current = null;
+    if (task) moveTask(task, toStatus);
+  }
 
+  async function moveTask(task: Task, toStatus: Status) {
+    if (task.status === toStatus) return;
     const fromStatus = task.status;
 
     setGrouped(prev => {
@@ -150,8 +226,10 @@ export function BoardClient({ tasks, columns }: {
           color={col.color}
           tasks={grouped[col.status]}
           status={col.status}
+          columns={columns}
           onDragStart={handleDragStart}
           onDrop={handleDrop}
+          onMove={moveTask}
         />
       ))}
     </div>
