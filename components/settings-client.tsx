@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
   Tabs, TabsList, TabsTrigger, TabsContent,
 } from "@/components/ui/tabs";
@@ -20,11 +20,31 @@ type Stats = { projectCount: number; memberCount: number; taskCount: number };
 
 // ── tiny primitives ──────────────────────────────────────────────────────────
 
-function SectionHeading({ title, description }: { title: string; description: string }) {
+function SectionHeading({
+  title,
+  description,
+  comingSoon = false,
+}: {
+  title: string;
+  description: string;
+  comingSoon?: boolean;
+}) {
   return (
     <div className="flex flex-col gap-0.5 mb-6">
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <h2 className="flex items-center gap-2 text-lg font-semibold">
+        {title}
+        {comingSoon && (
+          <Badge variant="outline" className="font-medium">
+            Coming soon
+          </Badge>
+        )}
+      </h2>
       <p className="text-sm text-muted-foreground">{description}</p>
+      {comingSoon && (
+        <p className="text-xs text-muted-foreground">
+          These settings are a preview and cannot be changed yet.
+        </p>
+      )}
     </div>
   );
 }
@@ -74,14 +94,6 @@ const NAV = [
 // ── General ──────────────────────────────────────────────────────────────────
 
 function GeneralTab({ stats }: { stats: Stats }) {
-  const [name, setName]   = useState("Swarthmore CS Club");
-  const [saved, setSaved] = useState(false);
-
-  function handleSave() {
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
-  }
-
   return (
     <div className="flex flex-col gap-6">
       <SectionHeading
@@ -124,16 +136,12 @@ function GeneralTab({ stats }: { stats: Stats }) {
         </p>
         <div className="flex flex-col gap-0">
           <SettingRow label="Workspace name" description="Displayed across the app and in notifications.">
-            <div className="flex items-center gap-2">
-              <Input
-                value={name}
-                onChange={e => setName(e.target.value)}
-                className="w-52 text-sm"
-              />
-              <Button size="sm" onClick={handleSave} variant={saved ? "secondary" : "default"}>
-                {saved ? <><Check className="size-3.5" /> Saved</> : "Save"}
-              </Button>
-            </div>
+            <Input
+              value="Swarthmore CS Club"
+              readOnly
+              aria-label="Workspace name"
+              className="w-52 text-sm"
+            />
           </SettingRow>
           <DividerRow />
           <SettingRow label="Workspace URL" description="Your workspace's unique identifier.">
@@ -163,9 +171,14 @@ const ACCENT_COLORS = [
 ];
 
 function AppearanceTab() {
-  const { resolvedTheme, setTheme } = useTheme();
-  const [accent, setAccent]         = useState("#6366f1");
-  const [density, setDensity]       = useState<"comfortable" | "compact">("comfortable");
+  const { theme, setTheme } = useTheme();
+  // The stored theme is only known on the client; avoid a hydration mismatch.
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const [accent, setAccent] = useState("#6366f1");
 
   return (
     <div className="flex flex-col gap-6">
@@ -187,10 +200,13 @@ function AppearanceTab() {
               { value: "system", label: "System", Icon: Monitor },
             ] as const
           ).map(t => {
-            const active = resolvedTheme === t.value || (t.value === "system" && !["light","dark"].includes(resolvedTheme ?? ""));
+            // Compare the chosen setting, not the resolved one, so "System" can be active.
+            const active = mounted && (theme ?? "system") === t.value;
             return (
               <button
                 key={t.value}
+                type="button"
+                aria-pressed={active}
                 onClick={() => setTheme(t.value)}
                 className={`group flex flex-col items-center gap-2 rounded-2xl border-2 p-4 transition-all hover:bg-muted/40 ${
                   active ? "border-primary bg-primary/5" : "border-transparent"
@@ -215,6 +231,9 @@ function AppearanceTab() {
           {ACCENT_COLORS.map(c => (
             <button
               key={c}
+              type="button"
+              aria-label={`Accent colour ${c}`}
+              aria-pressed={accent === c}
               onClick={() => setAccent(c)}
               className="size-8 rounded-full border-2 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
               style={{
@@ -230,36 +249,6 @@ function AppearanceTab() {
         </p>
       </Card>
 
-      {/* density */}
-      <Card>
-        <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-4">
-          Interface density
-        </p>
-        <div className="grid grid-cols-2 gap-3">
-          {(["comfortable", "compact"] as const).map(d => (
-            <button
-              key={d}
-              onClick={() => setDensity(d)}
-              className={`flex flex-col gap-1.5 rounded-2xl border-2 p-4 text-left transition-all hover:bg-muted/40 ${
-                density === d ? "border-primary bg-primary/5" : "border-transparent border-border"
-              }`}
-            >
-              <div className="flex flex-col gap-1.5">
-                {d === "comfortable"
-                  ? [14, 10, 12].map((w, i) => (
-                      <div key={i} className={`h-1.5 rounded-full bg-muted-foreground/30`} style={{ width: `${w * 4}px` }} />
-                    ))
-                  : [14, 10, 12].map((w, i) => (
-                      <div key={i} className={`h-1 rounded-full bg-muted-foreground/30`} style={{ width: `${w * 4}px` }} />
-                    ))}
-              </div>
-              <span className={`mt-1 text-xs font-medium capitalize ${density === d ? "text-primary" : "text-muted-foreground"}`}>
-                {d}
-              </span>
-            </button>
-          ))}
-        </div>
-      </Card>
     </div>
   );
 }
@@ -303,6 +292,7 @@ function NotificationsTab() {
       <SectionHeading
         title="Notifications"
         description="Choose what pings you and how."
+        comingSoon
       />
 
       <Card className="flex items-center gap-3 py-4 px-5">
@@ -328,6 +318,8 @@ function NotificationsTab() {
                 {i > 0 && <DividerRow />}
                 <SettingRow label={item.label} description={item.description}>
                   <Switch
+                    disabled
+                    aria-label={item.label}
                     checked={enabled[item.id]}
                     onCheckedChange={v => setEnabled(prev => ({ ...prev, [item.id]: v }))}
                   />
@@ -355,6 +347,7 @@ function SecurityTab() {
       <SectionHeading
         title="Security"
         description="Manage your credentials and active sessions."
+        comingSoon
       />
 
       <Card>
@@ -364,15 +357,15 @@ function SecurityTab() {
         <div className="flex flex-col gap-3 max-w-sm">
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-medium text-muted-foreground">Current password</label>
-            <Input type="password" value={currentPw} onChange={e => setCurrentPw(e.target.value)} placeholder="••••••••" />
+            <Input disabled type="password" value={currentPw} onChange={e => setCurrentPw(e.target.value)} placeholder="••••••••" />
           </div>
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-medium text-muted-foreground">New password</label>
-            <Input type="password" value={newPw} onChange={e => setNewPw(e.target.value)} placeholder="••••••••" />
+            <Input disabled type="password" value={newPw} onChange={e => setNewPw(e.target.value)} placeholder="••••••••" />
           </div>
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-medium text-muted-foreground">Confirm new password</label>
-            <Input type="password" value={confirmPw} onChange={e => setConfirmPw(e.target.value)} placeholder="••••••••" />
+            <Input disabled type="password" value={confirmPw} onChange={e => setConfirmPw(e.target.value)} placeholder="••••••••" />
           </div>
           {newPw && confirmPw && newPw !== confirmPw && (
             <p className="text-xs text-destructive">Passwords do not match.</p>
@@ -380,7 +373,7 @@ function SecurityTab() {
           <Button
             size="sm"
             className="w-fit"
-            disabled={!currentPw || !newPw || newPw !== confirmPw}
+            disabled
           >
             <Lock className="size-3.5" />
             Update password
@@ -394,7 +387,7 @@ function SecurityTab() {
             label="Two-factor authentication"
             description="Require a one-time code in addition to your password."
           >
-            <Switch checked={twoFactor} onCheckedChange={setTwoFactor} />
+            <Switch disabled aria-label="Two-factor authentication" checked={twoFactor} onCheckedChange={setTwoFactor} />
           </SettingRow>
           <DividerRow />
           <SettingRow
@@ -405,7 +398,7 @@ function SecurityTab() {
               variant="outline"
               size="sm"
               onClick={() => setSessions(true)}
-              disabled={sessions}
+              disabled
             >
               {sessions ? <><Check className="size-3.5" /> Done</> : "Sign out everywhere"}
             </Button>
@@ -440,6 +433,7 @@ function DangerRow({
         size="sm"
         className="shrink-0"
         onClick={action}
+        disabled={!action}
       >
         {actionLabel}
       </Button>
@@ -453,6 +447,7 @@ function DangerTab() {
       <SectionHeading
         title="Danger Zone"
         description="Irreversible and destructive actions. Proceed with care."
+        comingSoon
       />
 
       <div className="rounded-2xl border border-destructive/40 bg-destructive/5 overflow-hidden">
