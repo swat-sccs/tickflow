@@ -86,6 +86,7 @@ export default async function ProjectItem({ params }: ProjectItemProps) {
           <NewTicketDialog
             projects={allProjects}
             users={users}
+            defaultProjectId={project.id}
             triggerLabel="New Issue"
           />
         </div>
