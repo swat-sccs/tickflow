@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,6 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { createProject } from "@/actions/actions";
 import { UserMultiSelect } from "@/components/user-multi-select";
 import { PROJECT_ICONS, type ProjectIconName } from "@/lib/project-icons";
+import { LIMITS, SLUG_PATTERN } from "@/lib/limits";
 
 type User = { id: number; name: string; email: string };
 
@@ -30,10 +32,33 @@ export function NewProjectDialog({
   users: User[];
   triggerLabel: string;
 }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
   const [selectedIcon, setSelectedIcon] = useState<ProjectIconName>("Globe");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  const handleAction = (formData: FormData) => {
+    startTransition(async () => {
+      const result = await createProject(formData);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setError(null);
+      setOpen(false);
+      if (result.id) router.push(`/projects/${result.id}`);
+    });
+  };
 
   return (
-    <Dialog>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setError(null);
+      }}
+    >
       <DialogTrigger asChild>
         <Button variant="default">
           <Plus />
@@ -44,7 +69,7 @@ export function NewProjectDialog({
         <DialogHeader>
           <DialogTitle>New Project</DialogTitle>
         </DialogHeader>
-        <form className="flex flex-col gap-4" action={createProject}>
+        <form className="flex flex-col gap-4" action={handleAction}>
           <input type="hidden" name="icon" value={selectedIcon} />
 
           <div className="flex flex-col gap-1.5">
@@ -73,11 +98,25 @@ export function NewProjectDialog({
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="slug">Slug</Label>
-            <Input id="slug" name="slug" placeholder="WEB" />
+            <Input
+              id="slug"
+              name="slug"
+              placeholder="WEB"
+              required
+              maxLength={LIMITS.projectSlug}
+              pattern={SLUG_PATTERN}
+              title="Letters, numbers, dashes and underscores only"
+            />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="title">Title</Label>
-            <Input id="title" name="title" placeholder="Website for SCCS" />
+            <Input
+              id="title"
+              name="title"
+              placeholder="Website for SCCS"
+              required
+              maxLength={LIMITS.projectTitle}
+            />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="description">Description</Label>
@@ -85,17 +124,27 @@ export function NewProjectDialog({
               id="description"
               name="description"
               placeholder="Project for keeping track of web development for SCCS"
+              maxLength={LIMITS.projectDescription}
             />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label>Members</Label>
             <UserMultiSelect users={users} name="memberIds" placeholder="Search members..." />
           </div>
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
           <DialogFooter>
             <DialogClose asChild>
-              <Button variant="outline">Cancel</Button>
+              <Button type="button" variant="outline">
+                Cancel
+              </Button>
             </DialogClose>
-            <Button type="submit">Create</Button>
+            <Button type="submit" disabled={pending}>
+              {pending ? "Creating..." : "Create"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

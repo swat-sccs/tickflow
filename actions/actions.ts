@@ -1,91 +1,138 @@
-'use server'
+"use server";
 
-import {prisma} from '@/lib/prisma'
-import { Priority, Project, Status } from '@prisma/client'
-import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
+import { prisma } from "@/lib/prisma";
+import { LIMITS } from "@/lib/limits";
+import {
+  type ActionResult,
+  ValidationError,
+  isPriority,
+  isStatus,
+  optionalText,
+  parseDate,
+  parseIcon,
+  parseId,
+  parseIds,
+  parseSlug,
+  requiredText,
+} from "@/lib/validation";
+import { Prisma } from "@prisma/client";
+import { revalidatePath } from "next/cache";
 
+// Server actions are public POST endpoints: every argument is untrusted and
+// is validated here, not in the forms that call them.
 
+function failure(error: unknown, fallback: string): ActionResult {
+  if (error instanceof ValidationError) return { ok: false, error: error.message };
+  console.error(error);
+  return { ok: false, error: fallback };
+}
 
-export async function getProjects() {
-  const projects = await prisma.project.findMany({
-    orderBy: { id: "asc" },
+/** Keeps only ids of users that exist. */
+async function existingUserIds(ids: number[]): Promise<number[]> {
+  if (ids.length === 0) return [];
+  const users = await prisma.user.findMany({
+    where: { id: { in: ids } },
+    select: { id: true },
   });
-
-  return projects as Project[];
+  return users.map((u) => u.id);
 }
 
+export async function createTask(formData: FormData): Promise<ActionResult> {
+  try {
+    const title = requiredText(formData, "title", "Title", LIMITS.taskTitle);
+    const description = optionalText(
+      formData,
+      "description",
+      "Description",
+      LIMITS.taskDescription,
+    );
+    const priority = formData.get("priority");
+    if (!isPriority(priority)) throw new ValidationError("Priority is invalid.");
+    const status = formData.get("status");
+    if (!isStatus(status)) throw new ValidationError("Status is invalid.");
+    const projectId = parseId(formData.get("projectId"));
+    if (!projectId) throw new ValidationError("Choose a project.");
+    const dueDate = parseDate(formData.get("dueDate"));
 
-export async function createTask(formData: FormData) {
-    const title = formData.get('title') as string
-    const description = formData.get('description') as string | null
-    const priority = formData.get('priority') as Priority
-    const status = formData.get('status') as Status
-    const projectId = Number(formData.get('projectId'))
-    const dueDateStr = formData.get('dueDate') as string | null
-    const dueDate = dueDateStr ? new Date(dueDateStr) : null
-    const assigneeIds = formData.getAll('assigneeIds').map(Number).filter(Boolean)
+    const project = await prisma.project.findUnique({
+      where: { id: projectId },
+      select: { id: true },
+    });
+    if (!project) throw new ValidationError("That project no longer exists.");
+    const assigneeIds = await existingUserIds(
+      parseIds(formData.getAll("assigneeIds")),
+    );
 
-    await prisma.task.create({
-        data: {
-            title,
-            description,
-            priority,
-            status,
-            projectId,
-            dueDate,
-            assignees: {
-                create: assigneeIds.map(userId => ({ userId })),
-            },
-        }
-    })
-    revalidatePath('/')
-    revalidatePath('/projects')
+    const task = await prisma.task.create({
+      data: {
+        title,
+        description: description || null,
+        priority,
+        status,
+        projectId,
+        dueDate,
+        assignees: { create: assigneeIds.map((userId) => ({ userId })) },
+      },
+      select: { id: true },
+    });
+    revalidatePath("/", "layout");
+    return { ok: true, id: task.id };
+  } catch (error) {
+    return failure(error, "Could not create the ticket. Please try again.");
+  }
 }
 
-export async function updateTaskStatus(taskId: number, status: Status) {
-    await prisma.task.update({ where: { id: taskId }, data: { status } })
-    revalidatePath('/', 'layout')
+export async function updateTaskStatus(
+  taskId: number,
+  status: string,
+): Promise<ActionResult> {
+  const id = parseId(taskId);
+  if (!id || !isStatus(status)) return { ok: false, error: "Invalid request." };
+  try {
+    await prisma.task.update({ where: { id }, data: { status } });
+    revalidatePath("/", "layout");
+    return { ok: true };
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      return { ok: false, error: "That ticket no longer exists." };
+    }
+    return failure(error, "Could not update the status. Please try again.");
+  }
 }
 
-export async function createProject(formData: FormData){
-    const slug = formData.get('slug') as string
-    const title = formData.get('title') as string
-    const description = formData.get('description') as string
-    const icon = (formData.get('icon') as string) || 'Globe'
-    const memberIds = formData.getAll('memberIds').map(Number).filter(Boolean)
+export async function createProject(formData: FormData): Promise<ActionResult> {
+  try {
+    const slug = parseSlug(formData);
+    const title = requiredText(formData, "title", "Title", LIMITS.projectTitle);
+    const description = optionalText(
+      formData,
+      "description",
+      "Description",
+      LIMITS.projectDescription,
+    );
+    const icon = parseIcon(formData.get("icon"));
+    const memberIds = await existingUserIds(
+      parseIds(formData.getAll("memberIds")),
+    );
 
-    await prisma.project.create({
-        data: {
-            slug,
-            title,
-            description,
-            icon,
-            members: {
-                create: memberIds.map(userId => ({ userId, role: 'member' })),
-            },
-        }
-    })
-    revalidatePath('/projects')
-    redirect('/projects')
-}
-
-export async function getDashboardData() {
-    const [projectsWithTasks, users, totalOpen, inProgress, closed] =
-        await Promise.all([
-            prisma.project.findMany({
-                select: {
-                    id: true,
-                    slug: true,
-                    title: true,
-                    tasks: { select: { status: true } },
-                },
-            }),
-            prisma.user.findMany({ select: { id: true, name: true, email: true } }),
-            prisma.task.count({ where: { status: { notIn: ["done", "shipped"] } } }),
-            prisma.task.count({ where: { status: "inprogress" } }),
-            prisma.task.count({ where: { status: { in: ["done", "shipped"] } } }),
-        ]);
-
-    return { projectsWithTasks, users, totalOpen, inProgress, closed };
+    const project = await prisma.project.create({
+      data: {
+        slug,
+        title,
+        description,
+        icon,
+        members: {
+          create: memberIds.map((userId) => ({ userId, role: "member" })),
+        },
+      },
+      select: { id: true },
+    });
+    revalidatePath("/", "layout");
+    return { ok: true, id: project.id };
+  } catch (error) {
+    return failure(error, "Could not create the project. Please try again.");
+  }
 }

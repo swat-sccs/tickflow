@@ -40,7 +40,11 @@ export default async function ProjectItem({ params }: ProjectItemProps) {
     prisma.project.findUnique({
       where: { id: project_index },
       include: {
-        tasks: { include: { assignees: { include: { user: true } } } },
+        tasks: {
+          include: {
+            assignees: { include: { user: { select: { name: true } } } },
+          },
+        },
       },
     }),
     prisma.project.findMany({ select: { id: true, slug: true, title: true } }),
