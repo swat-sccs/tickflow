@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import {
   Card,
@@ -25,14 +25,6 @@ export function CardImage(props: { text: string; number: number }) {
   );
 }
 
-type projectWithTasks = {
-  id: number;
-  slug: string;
-  title: string;
-  tasks: { status: string }[];
-};
-type User = { id: number; name: string; email: string };
-
 export async function Dashboard() {
   const [projectsWithTasks, users, totalOpen, inProgress, closed] =
     await Promise.all([
@@ -57,22 +49,20 @@ export async function Dashboard() {
     title: p.title,
   }));
 
-  function ChartDataForProjects() {
-    const chartData = projectsWithTasks.map((p) => ({
-      name: p.slug.toUpperCase(),
-      backlog: p.tasks.filter((t) => t.status === "backlog").length,
-      todo: p.tasks.filter((t) => t.status === "todo").length,
-      inprogress: p.tasks.filter((t) => t.status === "inprogress").length,
-      blocked: p.tasks.filter((t) => t.status === "blocked").length,
-      done: p.tasks.filter((t) => t.status === "done").length,
-      shipped: p.tasks.filter((t) => t.status === "shipped").length,
-    }));
-
-    return Array.from(
-      { length: Math.ceil(chartData.length / 4) || 1 },
-      (_, i) => chartData.slice(i * 4, i * 4 + 4),
-    ).map((chunk, i) => <ProjectStatusChart key={i} data={chunk} />);
-  }
+  const chartData = projectsWithTasks.map((p) => ({
+    name: p.slug.toUpperCase(),
+    backlog: p.tasks.filter((t) => t.status === "backlog").length,
+    todo: p.tasks.filter((t) => t.status === "todo").length,
+    inprogress: p.tasks.filter((t) => t.status === "inprogress").length,
+    blocked: p.tasks.filter((t) => t.status === "blocked").length,
+    done: p.tasks.filter((t) => t.status === "done").length,
+    shipped: p.tasks.filter((t) => t.status === "shipped").length,
+  }));
+  // Four projects per chart so the bars stay readable.
+  const chartChunks = Array.from(
+    { length: Math.ceil(chartData.length / 4) || 1 },
+    (_, i) => chartData.slice(i * 4, i * 4 + 4),
+  );
 
   return (
     <div className="w-[90%] mx-auto flex flex-col gap-6 py-10">
@@ -107,7 +97,9 @@ export async function Dashboard() {
         <div className="flex flex-col gap-4">
           <h2 className="text-lg font-semibold">Ticket status by project</h2>
 
-          <ChartDataForProjects />
+          {chartChunks.map((chunk, i) => (
+            <ProjectStatusChart key={i} data={chunk} />
+          ))}
         </div>
       </div>
     </div>

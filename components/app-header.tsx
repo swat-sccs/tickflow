@@ -30,30 +30,43 @@ type SearchResults = {
   tasks: { id: number; title: string; projectId: number }[];
 };
 
+const EMPTY_RESULTS: SearchResults = { projects: [], tasks: [] };
+
 function SearchBar() {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<SearchResults>({
-    projects: [],
-    tasks: [],
-  });
+  const [fetched, setFetched] = useState<{
+    query: string;
+    results: SearchResults;
+  }>({ query: "", results: EMPTY_RESULTS });
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    if (!query.trim()) {
-      setResults({ projects: [], tasks: [] });
-      setOpen(false);
-      return;
-    }
-    const timer = setTimeout(async () => {
-      const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
-      const data: SearchResults = await res.json();
-      setResults(data);
-      setOpen(data.projects.length > 0 || data.tasks.length > 0);
-    }, 200);
-    return () => clearTimeout(timer);
-  }, [query]);
+  const trimmed = query.trim();
 
+  useEffect(() => {
+    if (!trimmed) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) return;
+        const data: SearchResults = await res.json();
+        setFetched({ query: trimmed, results: data });
+        setOpen(data.projects.length > 0 || data.tasks.length > 0);
+      } catch {
+        // Aborted or network error: keep the previous results.
+      }
+    }, 200);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [trimmed]);
+
+  // Only show results that belong to the current query.
+  const results = trimmed && fetched.query === trimmed ? fetched.results : EMPTY_RESULTS;
   const hasResults = results.projects.length > 0 || results.tasks.length > 0;
 
   return (
