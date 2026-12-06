@@ -10,6 +10,7 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import {
   Activity,
@@ -47,6 +48,9 @@ export function AppSidebarClient({
   loading: boolean;
 }) {
   const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
+  // Close the off-canvas sidebar after picking a destination on mobile.
+  const closeMobile = () => setOpenMobile(false);
 
   return (
     <Sidebar className="h-full">
@@ -59,7 +63,7 @@ export function AppSidebarClient({
             {sidebarWorkspace.map((item) => (
               <SidebarMenuItem key={item.label}>
                 <SidebarMenuButton asChild isActive={pathname === item.url}>
-                  <Link href={item.url}>
+                  <Link href={item.url} onClick={closeMobile}>
                     <item.icon />
                     <span>{item.label}</span>
                   </Link>
@@ -86,7 +90,7 @@ export function AppSidebarClient({
                     asChild
                     isActive={pathname === `/projects/${p.id}`}
                   >
-                    <Link href={`/projects/${p.id}`}>
+                    <Link href={`/projects/${p.id}`} onClick={closeMobile}>
                       <Circle className="size-2 fill-current" />
                       <span>{p.title}</span>
                     </Link>
@@ -105,7 +109,7 @@ export function AppSidebarClient({
             {sidebarSettings.map((item) => (
               <SidebarMenuItem key={item.label}>
                 <SidebarMenuButton asChild isActive={pathname === item.url}>
-                  <Link href={item.url}>
+                  <Link href={item.url} onClick={closeMobile}>
                     <item.icon />
                     <span>{item.label}</span>
                   </Link>

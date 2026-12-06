@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { Dot, Plus, SignalHigh, SignalMedium, SignalLow } from "lucide-react";
+import { Dot, SignalHigh, SignalMedium, SignalLow } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarGroup } from "@/components/ui/avatar";
 import { Priority, Status } from "@prisma/client";
@@ -151,7 +151,6 @@ function KanColumn({
           <CardTitle className="-ml-2 text-sm truncate">{label}</CardTitle>
           <span className="ml-1.5 text-xs text-muted-foreground shrink-0">({tasks.length})</span>
         </div>
-        <Plus size={16} className="ml-auto shrink-0 text-muted-foreground" />
       </CardHeader>
       <CardContent className="flex flex-col gap-3 px-2 py-3 min-h-16">
         {tasks.map(task => (
@@ -218,7 +217,7 @@ export function BoardClient({ tasks, columns }: {
   }
 
   return (
-    <div className="grid grid-cols-6 gap-3 items-start">
+    <div className="grid grid-cols-1 gap-3 items-start sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
       {columns.map(col => (
         <KanColumn
           key={col.status}

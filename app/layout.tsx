@@ -5,6 +5,7 @@ import Header from "@/components/app-header";
 import {
   SidebarInset,
   SidebarProvider,
+  SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Raleway } from "next/font/google";
 import type { Metadata } from "next";
@@ -41,6 +42,11 @@ export default function Layout({
             >
               <AppSidebar />
               <SidebarInset className="min-h-0 h-full">
+                {/* The sidebar is an off-canvas sheet on small screens. */}
+                <div className="flex items-center gap-2 border-b px-3 py-1.5 md:hidden">
+                  <SidebarTrigger />
+                  <span className="text-sm font-medium">Menu</span>
+                </div>
                 <div className="h-full min-h-0 overflow-y-auto">
                   <div className="flex min-h-full">{children}</div>
                 </div>

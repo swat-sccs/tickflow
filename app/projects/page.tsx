@@ -25,7 +25,7 @@ function ProjectCard(props: {
   taskCount: number;
 }) {
   return (
-    <Card className="w-full flex flex-col gap-0 rounded-2xl hover:shadow-md transition-shadow">
+    <Card className="h-full w-full flex flex-col gap-0 rounded-2xl hover:shadow-md transition-shadow">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between mb-3">
           <div className="flex items-center justify-center size-9 rounded-lg bg-muted">
@@ -69,7 +69,7 @@ export default async function Projects() {
   const totalTickets = projects.reduce((sum, p) => sum + p.tasks.length, 0);
   return (
     <div className="w-[90%] mx-auto flex flex-col gap-6 py-10">
-      <div className="flex gap-4 justify-between">
+      <div className="flex flex-wrap items-start gap-4 justify-between">
         <div>
           <h1 className="text-4xl pb-3">Projects</h1>
           <p className="text-secondary">
@@ -83,7 +83,7 @@ export default async function Projects() {
         </div>
       </div>
       <Separator />
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
         {projects.map((item) => {
           const done = item.tasks.filter(
             (t) => t.status === "done" || t.status === "shipped",
@@ -93,7 +93,11 @@ export default async function Projects() {
               ? Math.round((done / item.tasks.length) * 100)
               : 0;
           return (
-            <Link href={`/projects/${item.id}`} key={item.id}>
+            <Link
+              href={`/projects/${item.id}`}
+              key={item.id}
+              className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
               <ProjectCard
                 icon={item.icon}
                 name={item.slug}
