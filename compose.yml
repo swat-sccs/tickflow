@@ -16,7 +16,7 @@ services:
     restart: unless-stopped
     ports:
       - "3000:3000"
-    command: "sh -lc 'bun install --frozzen-lockfile && bunx prisma migrate deploy  && bun --bun run dev'"
+    command: "sh -lc 'bun install --frozen-lockfile && bunx prisma migrate deploy  && bun --bun run dev'"
     volumes:
       - .:/app
 
