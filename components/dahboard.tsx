@@ -14,9 +14,9 @@ import { prisma } from "@/lib/prisma";
 
 export function CardImage(props: { text: string; number: number }) {
   return (
-    <Card className="mx-auto w-full max-w-sm pt-0">
+    <Card className="w-full pt-0">
       <CardHeader className="mt-5">
-        <CardTitle className="text-secondary text-md">{props.text}</CardTitle>
+        <CardTitle className="text-secondary text-base">{props.text}</CardTitle>
         <CardDescription className="text-primary text-5xl">
           {props.number}
         </CardDescription>
@@ -72,7 +72,7 @@ export async function Dashboard() {
           {totalOpen} open {totalOpen === 1 ? "issue" : "issues"} across{" "}
           {projects.length} {projects.length === 1 ? "project" : "projects"}
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <NewTicketDialog
             projects={projects}
             users={users}
@@ -88,7 +88,7 @@ export async function Dashboard() {
       </div>
       <Separator />
       <div className="flex flex-col gap-6">
-        <div className="flex">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <CardImage text="Total open" number={totalOpen} />
           <CardImage text="Total tasks" number={total} />
           <CardImage text="In progress" number={inProgress} />

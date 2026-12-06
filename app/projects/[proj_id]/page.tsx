@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Users, SignalHigh, SignalMedium, SignalLow } from "lucide-react";
+import { SignalHigh, SignalMedium, SignalLow } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -87,16 +86,12 @@ export default async function ProjectItem({ params }: ProjectItemProps) {
       </p>
 
       {/* header */}
-      <div className="flex w-full items-start justify-between">
+      <div className="flex w-full flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="text-3xl font-semibold">{project.title}</h1>
           <p className="text-muted-foreground">{project.description}</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline">
-            <Users />
-            Invite
-          </Button>
           <NewTicketDialog
             projects={allProjects}
             users={users}
@@ -107,7 +102,7 @@ export default async function ProjectItem({ params }: ProjectItemProps) {
       </div>
 
       {/* stats */}
-      <div className="flex gap-8 border-b pb-6">
+      <div className="flex flex-wrap gap-x-8 gap-y-4 border-b pb-6">
         <div className="flex flex-col">
           <span className="text-3xl font-bold">{open}</span>
           <span className="text-sm text-muted-foreground">Open issues</span>

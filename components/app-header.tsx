@@ -140,16 +140,18 @@ function ModeToggle() {
 const AppHeader = () => {
   return (
     <header className="h-15 shrink-0 border-b bg-background text-foreground">
-      <div className="grid h-full grid-cols-[auto_1fr_auto] items-center gap-4 px-4">
+      <div className="grid h-full grid-cols-[auto_1fr_auto] items-center gap-2 px-3 sm:gap-4 sm:px-4">
         <div className="flex items-center gap-2">
           <Image
             src="/logo.png"
             loading="eager"
-            alt="Logo"
+            alt="tickflow"
             width={35}
             height={35}
           />
-          <p className={`text-2xl ${shareTech.className}`}>tickflow</p>
+          <p aria-hidden className={`hidden text-2xl sm:block ${shareTech.className}`}>
+            tickflow
+          </p>
         </div>
         <div className="flex justify-center">
           <SearchBar />
