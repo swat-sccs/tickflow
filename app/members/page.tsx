@@ -56,34 +56,6 @@ function ProgressRing({ pct, color }: { pct: number; color: string }) {
     </svg>
   );
 }
-const roleVariant: Record<"lead" | "member", "default" | "secondary"> = {
-  lead: "default",
-  member: "secondary",
-};
-
-type StatPillProps = {
-  icon: React.ReactNode;
-  label: string;
-  value: number;
-  muted?: boolean;
-};
-
-function StatPill({ icon, label, value, muted }: StatPillProps) {
-  return (
-    <div className="flex flex-col items-center gap-0.5">
-      <span
-        className={`text-2xl font-bold ${muted ? "text-muted-foreground" : ""}`}
-      >
-        {value}
-      </span>
-      <span className="flex items-center gap-1 text-xs text-muted-foreground whitespace-nowrap">
-        {icon}
-        {label}
-      </span>
-    </div>
-  );
-}
-
 export default async function MembersPage() {
   const members = await prisma.user.findMany({
     include: {

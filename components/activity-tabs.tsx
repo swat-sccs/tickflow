@@ -15,24 +15,6 @@ import { Status } from "@prisma/client";
 import { StatusSelect } from "@/components/status-select";
 import Link from "next/link";
 
-const statusVariant: Record<Status, "secondary" | "outline" | "destructive" | "default"> = {
-  backlog:    "outline",
-  todo:       "secondary",
-  inprogress: "default",
-  done:       "secondary",
-  blocked:    "destructive",
-  shipped:    "secondary",
-};
-
-const statusLabel: Record<Status, string> = {
-  backlog:    "Backlog",
-  todo:       "Todo",
-  inprogress: "In Progress",
-  done:       "Done",
-  blocked:    "Blocked",
-  shipped:    "Shipped",
-};
-
 type RecentTask = {
   id: number;
   title: string;

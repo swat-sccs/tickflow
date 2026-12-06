@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Users, Plus, SignalHigh, SignalMedium, SignalLow } from "lucide-react";
+import { Users, SignalHigh, SignalMedium, SignalLow } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -14,7 +14,7 @@ import { StatusSelect } from "@/components/status-select";
 import { notFound } from "next/navigation";
 import { NewTicketDialog } from "@/components/new-ticket-dialog";
 import { prisma } from "@/lib/prisma";
-import { Priority, Status } from "@prisma/client";
+import { Priority } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
@@ -27,27 +27,6 @@ const priorityIcon = {
   medium: <SignalMedium className="size-4 text-orange-500" />,
   high: <SignalHigh className="size-4 text-red-500" />,
 } satisfies Record<Priority, React.ReactNode>;
-
-const statusLabel: Record<Status, string> = {
-  backlog: "Backlog",
-  todo: "Todo",
-  inprogress: "In Progress",
-  done: "Done",
-  blocked: "Blocked",
-  shipped: "Shipped",
-};
-
-const statusVariant: Record<
-  Status,
-  "secondary" | "outline" | "destructive" | "default"
-> = {
-  backlog: "outline",
-  todo: "secondary",
-  inprogress: "default",
-  done: "secondary",
-  blocked: "destructive",
-  shipped: "secondary",
-};
 
 export default async function ProjectItem({ params }: ProjectItemProps) {
   const { proj_id } = await params; //Not necesarily a number
