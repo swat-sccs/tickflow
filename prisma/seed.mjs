@@ -1,9 +1,13 @@
 import pg from "pg";
 
 const { Pool } = pg;
-const pool = new Pool({
-  connectionString: "postgresql://amirkhanaidarkhan@localhost:5432/amirkhanaidarkhan",
-});
+// Development seed data. Expects the projects referenced below (ids 2-9)
+// to exist already. Usage: DATABASE_URL=postgresql://... bun prisma/seed.mjs
+if (!process.env.DATABASE_URL) {
+  console.error("Set DATABASE_URL to the database you want to seed.");
+  process.exit(1);
+}
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 const users = [
   { name: "Aiko Tanaka",      email: "atanaka@swarthmore.edu",   password: "password" },
