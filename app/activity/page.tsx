@@ -1,6 +1,7 @@
 import { ActivityTabs } from "@/components/activity-tabs";
 import { prisma } from "@/lib/prisma";
 
+export const metadata = { title: "Activity" };
 export const dynamic = "force-dynamic";
 
 export default async function ActivityPage() {

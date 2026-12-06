@@ -28,6 +28,17 @@ const priorityIcon = {
   high: <SignalHigh className="size-4 text-red-500" />,
 } satisfies Record<Priority, React.ReactNode>;
 
+export async function generateMetadata({ params }: ProjectItemProps) {
+  const { proj_id } = await params;
+  const id = Number(proj_id);
+  if (!Number.isSafeInteger(id) || id <= 0) return { title: "Project" };
+  const project = await prisma.project.findUnique({
+    where: { id },
+    select: { title: true },
+  });
+  return { title: project?.title ?? "Project" };
+}
+
 export default async function ProjectItem({ params }: ProjectItemProps) {
   const { proj_id } = await params;
   // Projects are addressed by numeric id; anything else is a 404, not a

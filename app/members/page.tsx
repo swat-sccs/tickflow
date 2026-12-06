@@ -16,6 +16,7 @@ const PALETTES = [
   { from: "#ef4444", to: "#ec4899" },
   { from: "#84cc16", to: "#06b6d4" },
 ];
+export const metadata = { title: "Members" };
 export const dynamic = "force-dynamic";
 
 function initials(name: string) {
