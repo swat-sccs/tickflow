@@ -2,20 +2,9 @@
 
 import { Moon, Sun, Folder, CircleDot } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
 import Image from "next/image";
 import { Share_Tech } from "next/font/google";
 import { Command, CommandInput } from "@/components/ui/command";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Separator } from "./ui/separator";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -148,31 +137,6 @@ function ModeToggle() {
   );
 }
 
-function ProfileAvatar() {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Avatar>
-          <AvatarImage src="/dcrep.webp" />
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent>
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Damian Rene</DropdownMenuLabel>
-          <DropdownMenuItem>Profile</DropdownMenuItem>
-          <DropdownMenuItem>Settings</DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuItem>Projects</DropdownMenuItem>
-          <DropdownMenuItem variant="destructive">Log Out</DropdownMenuItem>
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
 const AppHeader = () => {
   return (
     <header className="h-15 shrink-0 border-b bg-background text-foreground">
@@ -192,8 +156,6 @@ const AppHeader = () => {
         </div>
         <div className="flex gap-2">
           <ModeToggle />
-          <Separator orientation="vertical" />
-          <ProfileAvatar />
         </div>
       </div>
     </header>

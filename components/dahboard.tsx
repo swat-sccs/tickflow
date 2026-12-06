@@ -67,7 +67,7 @@ export async function Dashboard() {
   return (
     <div className="w-[90%] mx-auto flex flex-col gap-6 py-10">
       <div className="flex flex-col gap-4 justify-left">
-        <h1 className="text-4xl">Hello, Damian.</h1>
+        <h1 className="text-4xl">Dashboard</h1>
         <p className="text-secondary">
           {totalOpen} open {totalOpen === 1 ? "issue" : "issues"} across{" "}
           {projects.length} {projects.length === 1 ? "project" : "projects"}

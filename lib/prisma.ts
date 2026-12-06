@@ -9,16 +9,3 @@ const pool = new Pool({
 const adapter = new PrismaPg(pool)
 export const prisma = new PrismaClient({ adapter })
 
-// async function checkConnection() {
-//   const user = await prisma.user.create({
-//     data: {
-//       email: "aaidark1@swarthmore.edu",
-//       name: "Amirkhan",
-//       password: "Password",
-//       createdAt: new Date('2024-05-24'),
-//     }
-//   })
-//   console.log(user)
-// }
-
-// checkConnection()

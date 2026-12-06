@@ -139,7 +139,7 @@ function GeneralTab({ stats }: { stats: Stats }) {
           <SettingRow label="Workspace URL" description="Your workspace's unique identifier.">
             <div className="flex items-center gap-2 rounded-xl border bg-muted/40 px-3 py-1.5 text-sm text-muted-foreground">
               <Globe className="size-3.5" />
-              tickflow.swarthmore.edu
+              tickflow.sccs.swarthmore.edu
             </div>
           </SettingRow>
           <DividerRow />
@@ -309,11 +309,10 @@ function NotificationsTab() {
         <Mail className="size-4 text-muted-foreground shrink-0" />
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium">Deliver via</p>
-          <p className="text-xs text-muted-foreground">aaidark1@swarthmore.edu</p>
+          <p className="text-xs text-muted-foreground">Your account email, once sign-in is available</p>
         </div>
-        <Badge variant="secondary" className="gap-1.5 shrink-0">
-          <span className="size-1.5 rounded-full bg-emerald-500 inline-block" />
-          Verified
+        <Badge variant="outline" className="shrink-0">
+          Coming soon
         </Badge>
       </Card>
 
