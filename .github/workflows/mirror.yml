@@ -9,15 +9,20 @@ on:
       types:
         - completed
 
+permissions:
+  contents: read
+
 jobs:
   mirror:
+    # workflow_run fires on every completion, including failures.
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0    # ← fetch full history + all tags
-      - uses: yesolutions/mirror-action@master
+      - uses: yesolutions/mirror-action@662fce0eced8996f64d7fa264d76cddd84827f33 # master, 2025-08-11
         with:
           REMOTE: 'https://gitlab.sccs.swarthmore.edu/sccs/tickflow.git'
           GIT_USERNAME: mirrorbot
