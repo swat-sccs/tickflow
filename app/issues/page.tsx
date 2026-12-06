@@ -13,6 +13,7 @@ import { StatusSelect } from "@/components/status-select";
 import { Priority } from "@prisma/client";
 import Link from "next/link";
 
+export const metadata = { title: "Issues" };
 export const dynamic = "force-dynamic";
 
 const priorityIcon: Record<Priority, React.ReactNode> = {

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { SettingsClient } from "@/components/settings-client";
 
+export const metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {

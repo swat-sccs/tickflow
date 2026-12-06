@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 
+export const metadata = { title: "Projects" };
 export const dynamic = "force-dynamic";
 
 function ProjectCard(props: {

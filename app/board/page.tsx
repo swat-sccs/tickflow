@@ -1,8 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { Status } from "@prisma/client";
 import { BoardClient } from "@/components/board-client";
-import { Suspense } from "react";
-import { BoardLoading } from "./board-loading";
+export const metadata = { title: "Board" };
 export const dynamic = "force-dynamic";
 
 const columns: { status: Status; label: string; color: string }[] = [
@@ -30,9 +29,7 @@ export default async function Board() {
   return (
     <div className="flex w-full flex-col gap-6 px-6 py-8">
       <h1 className="text-4xl font-bold">Board</h1>
-      <Suspense fallback={<BoardLoading />}>
-        <BoardClient tasks={tasks} columns={columns} />
-      </Suspense>
+      <BoardClient tasks={tasks} columns={columns} />
     </div>
   );
 }

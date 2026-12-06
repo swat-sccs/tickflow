@@ -7,7 +7,14 @@ import {
   SidebarProvider,
 } from "@/components/ui/sidebar";
 import { Raleway } from "next/font/google";
+import type { Metadata } from "next";
 import "./globals.css";
+
+export const metadata: Metadata = {
+  title: { default: "tickflow", template: "%s · tickflow" },
+  description:
+    "Project and ticket tracker for the Swarthmore College Computer Society.",
+};
 
 const raleway = Raleway({
   subsets: ["latin"],
