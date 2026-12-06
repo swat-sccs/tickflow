@@ -128,7 +128,17 @@ export function BoardClient({ tasks, columns }: {
       return next;
     });
 
-    await updateTaskStatus(task.id, toStatus);
+    const result = await updateTaskStatus(task.id, toStatus);
+    if (!result.ok) {
+      // Put the card back where it was.
+      setGrouped(prev => {
+        const next = { ...prev };
+        next[toStatus] = prev[toStatus].filter(t => t.id !== task.id);
+        next[fromStatus] = [...prev[fromStatus], task];
+        return next;
+      });
+      window.alert(result.error);
+    }
   }
 
   return (

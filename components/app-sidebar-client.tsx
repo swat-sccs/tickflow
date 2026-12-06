@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-import type { Project } from "@prisma/client";
+type Project = { id: number; title: string };
 import { Skeleton } from "./ui/skeleton";
 
 const sidebarWorkspace = [

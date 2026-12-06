@@ -14,9 +14,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { createTask } from "@/actions/actions";
 import { UserMultiSelect } from "@/components/user-multi-select";
+import { LIMITS } from "@/lib/limits";
 
 type Project = { id: number; slug: string; title: string };
 type User = { id: number; name: string; email: string };
@@ -32,15 +33,30 @@ export function NewTicketDialog({
 }) {
   const [open, setOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
 
-  const handleAction = async (formData: FormData) => {
-    await createTask(formData);
-    setFormKey((k) => k + 1);
-    setOpen(false);
+  const handleAction = (formData: FormData) => {
+    startTransition(async () => {
+      const result = await createTask(formData);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setError(null);
+      setFormKey((k) => k + 1);
+      setOpen(false);
+    });
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setError(null);
+      }}
+    >
       <DialogTrigger asChild>
         <Button variant="default">
           <Plus />
@@ -57,6 +73,7 @@ export function NewTicketDialog({
             <select
               id="project"
               name="projectId"
+              required
               className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
               {projects.map((p) => (
@@ -68,11 +85,22 @@ export function NewTicketDialog({
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="title">Title</Label>
-            <Input id="title" name="title" placeholder="Short summary of the issue" />
+            <Input
+              id="title"
+              name="title"
+              placeholder="Short summary of the issue"
+              required
+              maxLength={LIMITS.taskTitle}
+            />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="description">Description</Label>
-            <Textarea id="description" name="description" placeholder="More detail..." />
+            <Textarea
+              id="description"
+              name="description"
+              placeholder="More detail..."
+              maxLength={LIMITS.taskDescription}
+            />
           </div>
           <div className="flex gap-4">
             <div className="flex flex-1 flex-col gap-1.5">
@@ -111,11 +139,20 @@ export function NewTicketDialog({
             <Label>Assignees</Label>
             <UserMultiSelect users={users} name="assigneeIds" placeholder="Search assignees..." />
           </div>
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
           <DialogFooter>
             <DialogClose asChild>
-              <Button variant="outline">Cancel</Button>
+              <Button type="button" variant="outline">
+                Cancel
+              </Button>
             </DialogClose>
-            <Button type="submit">Create Ticket</Button>
+            <Button type="submit" disabled={pending || projects.length === 0}>
+              {pending ? "Creating..." : "Create Ticket"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

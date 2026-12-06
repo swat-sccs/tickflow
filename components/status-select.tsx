@@ -36,7 +36,9 @@ export function StatusSelect({ taskId, status }: { taskId: number; status: Statu
     if (newStatus === optimisticStatus) return;
     startTransition(async () => {
       setOptimisticStatus(newStatus);
-      await updateTaskStatus(taskId, newStatus);
+      // On failure the optimistic value falls back to the server status.
+      const result = await updateTaskStatus(taskId, newStatus);
+      if (!result.ok) window.alert(result.error);
     });
   }
 

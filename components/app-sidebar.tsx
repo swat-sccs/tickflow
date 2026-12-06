@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { AppSidebarClient } from "@/components/app-sidebar-client";
-import type { Project } from "@prisma/client";
+type Project = { id: number; title: string };
 
 export function AppSidebar() {
   const [projects, setProjects] = useState<Project[]>([]);
