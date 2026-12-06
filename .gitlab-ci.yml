@@ -20,10 +20,11 @@ build:
   stage: build
   script:
     - |
-      # Pull the previous latest imgae to use as a cache source. If it doesn't exist (e.g. first build), just continue without caching.
+      # Pull the previous latest image to use as a cache source. If it doesn't exist (e.g. first build), just continue without caching.
       # Always tag with commit SHA
-      docker pull $SCCS_REGISTRY/sccs/tickflow/tickflow:latest || echo "No cache image found, continuing..."
-      docker build --cache-from $SCCS_REGISTRY/sccs/tickflow/tickflow:latest -f Dockerfile --build-arg BUILDKIT_INLINE_CACHE=1 -t $REGISTRY:$CI_COMMIT_SHORT_SHA .
+      # $REGISTRY:latest is the image pushed below (and deployed by compose.swarm.yml).
+      docker pull $REGISTRY:latest || echo "No cache image found, continuing..."
+      docker build --cache-from $REGISTRY:latest -f Dockerfile --build-arg BUILDKIT_INLINE_CACHE=1 -t $REGISTRY:$CI_COMMIT_SHORT_SHA .
 
       # If this is a tag push (e.g. v1.0), also tag with that
       if [ -n "$CI_COMMIT_TAG" ]; then
