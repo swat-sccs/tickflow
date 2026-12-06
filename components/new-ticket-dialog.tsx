@@ -26,10 +26,13 @@ export function NewTicketDialog({
   projects,
   users,
   triggerLabel,
+  defaultProjectId,
 }: {
   projects: Project[];
   users: User[];
   triggerLabel: string;
+  /** Preselects this project, e.g. when opened from a project page. */
+  defaultProjectId?: number;
 }) {
   const [open, setOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
@@ -74,6 +77,7 @@ export function NewTicketDialog({
               id="project"
               name="projectId"
               required
+              defaultValue={defaultProjectId}
               className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
               {projects.map((p) => (
