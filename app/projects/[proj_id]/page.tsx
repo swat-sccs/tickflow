@@ -54,6 +54,8 @@ export default async function ProjectItem({ params }: ProjectItemProps) {
       where: { id: project_index },
       include: {
         tasks: {
+          // Without an order, Postgres moves a ticket to the end when it changes.
+          orderBy: { id: "asc" },
           include: {
             assignees: { include: { user: { select: { name: true } } } },
           },
