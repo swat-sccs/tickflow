@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useState, useTransition } from "react";
 import { createTask } from "@/actions/actions";
+import { runAction } from "@/lib/run-action";
 import { UserMultiSelect } from "@/components/user-multi-select";
 import { LIMITS } from "@/lib/limits";
 
@@ -39,9 +40,9 @@ export function NewTicketDialog({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const handleAction = (formData: FormData) => {
+  const handleSubmit = (formData: FormData) => {
     startTransition(async () => {
-      const result = await createTask(formData);
+      const result = await runAction(createTask(formData));
       if (!result.ok) {
         setError(result.error);
         return;
@@ -70,7 +71,16 @@ export function NewTicketDialog({
         <DialogHeader>
           <DialogTitle>New Ticket</DialogTitle>
         </DialogHeader>
-        <form key={formKey} className="flex flex-col gap-4" action={handleAction}>
+        {/* Not `action`: React resets the form once an action finishes, which
+            would erase the text when a save fails. */}
+        <form
+          key={formKey}
+          className="flex flex-col gap-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            handleSubmit(new FormData(event.currentTarget));
+          }}
+        >
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="project">Project</Label>
             <select

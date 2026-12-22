@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarGroup } from "@/components/ui/avatar";
 import { Priority, Status } from "@prisma/client";
 import { updateTaskStatus } from "@/actions/actions";
+import { runAction } from "@/lib/run-action";
 import { MoreHorizontal } from "lucide-react";
 import {
   DropdownMenu,
@@ -203,7 +204,7 @@ export function BoardClient({ tasks, columns }: {
       return next;
     });
 
-    const result = await updateTaskStatus(task.id, toStatus);
+    const result = await runAction(updateTaskStatus(task.id, toStatus));
     if (!result.ok) {
       // Put the card back where it was.
       setGrouped(prev => {

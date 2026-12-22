@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { createProject } from "@/actions/actions";
+import { runAction } from "@/lib/run-action";
 import { UserMultiSelect } from "@/components/user-multi-select";
 import { PROJECT_ICONS, type ProjectIconName } from "@/lib/project-icons";
 import { LIMITS, SLUG_PATTERN } from "@/lib/limits";
@@ -38,9 +39,9 @@ export function NewProjectDialog({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const handleAction = (formData: FormData) => {
+  const handleSubmit = (formData: FormData) => {
     startTransition(async () => {
-      const result = await createProject(formData);
+      const result = await runAction(createProject(formData));
       if (!result.ok) {
         setError(result.error);
         return;
@@ -69,7 +70,15 @@ export function NewProjectDialog({
         <DialogHeader>
           <DialogTitle>New Project</DialogTitle>
         </DialogHeader>
-        <form className="flex flex-col gap-4" action={handleAction}>
+        {/* Not `action`: React resets the form once an action finishes, which
+            would erase the text when a save fails. */}
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            handleSubmit(new FormData(event.currentTarget));
+          }}
+        >
           <input type="hidden" name="icon" value={selectedIcon} />
 
           <div className="flex flex-col gap-1.5">

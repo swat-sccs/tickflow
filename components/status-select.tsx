@@ -3,6 +3,7 @@
 import { useOptimistic, useTransition } from "react";
 import { Status } from "@prisma/client";
 import { updateTaskStatus } from "@/actions/actions";
+import { runAction } from "@/lib/run-action";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,7 +38,7 @@ export function StatusSelect({ taskId, status }: { taskId: number; status: Statu
     startTransition(async () => {
       setOptimisticStatus(newStatus);
       // On failure the optimistic value falls back to the server status.
-      const result = await updateTaskStatus(taskId, newStatus);
+      const result = await runAction(updateTaskStatus(taskId, newStatus));
       if (!result.ok) window.alert(result.error);
     });
   }
