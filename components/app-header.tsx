@@ -144,6 +144,8 @@ const AppHeader = () => {
         <div className="flex items-center gap-2">
           <Image
             src="/logo.png"
+            // The image optimizer can't fetch it when the site has a password.
+            unoptimized
             loading="eager"
             alt="tickflow"
             width={35}

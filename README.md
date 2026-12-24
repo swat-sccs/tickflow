@@ -36,7 +36,8 @@ bunx tsc --noEmit
 bun run build
 ```
 
-CI runs the same checks on every pull request.
+CI runs the same checks on every pull request. It also builds the production
+image, starts `compose.swarm.yml` with it and requests the pages.
 
 ## Configuration
 
