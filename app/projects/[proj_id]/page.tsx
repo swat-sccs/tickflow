@@ -91,7 +91,9 @@ export default async function ProjectItem({ params }: ProjectItemProps) {
       <div className="flex w-full flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="text-3xl font-semibold">{project.title}</h1>
-          <p className="text-muted-foreground">{project.description}</p>
+          <p className="whitespace-pre-line text-muted-foreground">
+            {project.description}
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <NewTicketDialog
