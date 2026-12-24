@@ -1,0 +1,61 @@
+name: Image
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Builds the production image and starts it with the production compose file,
+  # so an image that can't start or serve pages fails here and not on deploy.
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IMAGE_TAG: ci
+      COMPOSE_FILE: compose.swarm.yml
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the production image
+        run: docker build -t registry.sccs.swarthmore.edu/sccs/tickflow:ci .
+
+      - name: Start the database and the app
+        run: |
+          {
+            echo DATABASE_URL=postgresql://postgres:ci@tickflow-db:5432/tickflow
+            echo POSTGRES_PASSWORD=ci
+            echo BASIC_AUTH_USER=ci
+            echo BASIC_AUTH_PASSWORD=ci
+          } > .env
+          docker network create traefik
+          sudo mkdir -p /volumes/database/tickflow-dbdata
+          docker compose up -d --wait --wait-timeout 60 tickflow-db
+          docker compose up -d --wait --wait-timeout 180 --pull never tickflow
+
+      - name: Request the pages
+        run: |
+          app=$(docker inspect -f '{{.NetworkSettings.Networks.traefik.IPAddress}}' "$(docker compose ps -q tickflow)")
+          status() {
+            got=$(curl -s -o /dev/null -w '%{http_code}' "${@:3}" "http://$app:3000$2")
+            echo "$2 -> $got (expected $1)"
+            [ "$got" = "$1" ]
+          }
+          for page in / /board /projects /members /activity /issues /settings /logo.png; do
+            status 200 "$page" -u ci:ci
+          done
+          status 401 /
+          # Errors after the first byte don't change the status, so look for them too.
+          ! docker compose logs tickflow | grep '⨯'
+
+      - name: Show the logs
+        if: always()
+        run: docker compose logs --tail 60

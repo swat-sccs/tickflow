@@ -1,4 +1,6 @@
-FROM oven/bun:1 AS base
+# Next is built and served by Bun here, and not every Bun version can do that
+# (1.3.11 fails with Next 16.5.3). The Image workflow checks the pair.
+FROM oven/bun:1.5.0 AS base
 WORKDIR /app
 
 # Install dependencies first so this layer is cached between builds.
@@ -22,6 +24,9 @@ RUN chown -R bun:bun /app/.next
 USER bun
 
 EXPOSE 3000
+
+HEALTHCHECK --interval=15s --timeout=10s --start-period=60s --retries=4 \
+  CMD ["bun", "healthcheck.mjs"]
 
 # compose.swarm.yml overrides this to run migrations first.
 CMD ["bun", "run", "start"]
