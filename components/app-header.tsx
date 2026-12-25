@@ -4,7 +4,13 @@ import { Moon, Sun, Folder, CircleDot } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { Share_Tech } from "next/font/google";
-import { Command, CommandInput } from "@/components/ui/command";
+import {
+  Command,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -20,6 +26,10 @@ type SearchResults = {
 };
 
 const EMPTY_RESULTS: SearchResults = { projects: [], tasks: [] };
+
+const GROUP_CLASS =
+  "p-1 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5";
+const ITEM_CLASS = "rounded-md px-2 py-1.5 font-normal";
 
 function SearchBar() {
   const router = useRouter();
@@ -43,7 +53,7 @@ function SearchBar() {
         if (!res.ok) return;
         const data: SearchResults = await res.json();
         setFetched({ query: trimmed, results: data });
-        setOpen(data.projects.length > 0 || data.tasks.length > 0);
+        setOpen(true);
       } catch {
         // Aborted or network error: keep the previous results.
       }
@@ -55,69 +65,81 @@ function SearchBar() {
   }, [trimmed]);
 
   // Only show results that belong to the current query.
-  const results = trimmed && fetched.query === trimmed ? fetched.results : EMPTY_RESULTS;
-  const hasResults = results.projects.length > 0 || results.tasks.length > 0;
+  const current = trimmed !== "" && fetched.query === trimmed;
+  const { projects, tasks } = current ? fetched.results : EMPTY_RESULTS;
+  const isOpen = open && current;
+
+  const openProject = (id: number) => {
+    router.push(`/projects/${id}`);
+    setQuery("");
+    setOpen(false);
+  };
 
   return (
-    <div className="relative h-10 w-full max-w-sm">
-      <Command shouldFilter={false} className="h-10 rounded-lg border">
-        <CommandInput
-          placeholder="Search..."
-          value={query}
-          onValueChange={setQuery}
-          onBlur={() => setTimeout(() => setOpen(false), 150)}
-          onFocus={() => hasResults && setOpen(true)}
-        />
-      </Command>
-      {open && hasResults && (
-        <div className="absolute top-full left-0 right-0 z-50 mt-1 overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-md">
-          {results.projects.length > 0 && (
-            <div className="p-1">
-              <p className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
-                Projects
-              </p>
-              {results.projects.map((p) => (
-                <button
+    <div className="h-10 w-full max-w-sm">
+      <Command
+        shouldFilter={false}
+        label="Search projects and tickets"
+        className="relative h-10 overflow-visible rounded-lg bg-transparent p-0"
+      >
+        <div className="h-10 overflow-hidden rounded-lg border bg-popover p-1">
+          <CommandInput
+            placeholder="Search..."
+            value={query}
+            onValueChange={setQuery}
+            onBlur={() => setOpen(false)}
+            onFocus={() => setOpen(true)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setOpen(false);
+            }}
+          />
+        </div>
+        <CommandList
+          hidden={!isOpen}
+          // Keeps the focus in the search box, so a click is not lost.
+          onMouseDown={(event) => event.preventDefault()}
+          className="absolute top-full right-0 left-0 z-50 mt-1 rounded-lg border bg-popover text-popover-foreground shadow-md"
+        >
+          {isOpen && projects.length === 0 && tasks.length === 0 && (
+            <p className="px-3 py-2.5 text-sm text-muted-foreground">
+              No projects or tickets found.
+            </p>
+          )}
+          {isOpen && projects.length > 0 && (
+            <CommandGroup heading="Projects" className={GROUP_CLASS}>
+              {projects.map((p) => (
+                <CommandItem
                   key={p.id}
-                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
-                  onMouseDown={() => {
-                    router.push(`/projects/${p.id}`);
-                    setQuery("");
-                    setOpen(false);
-                  }}
+                  value={`project-${p.id}`}
+                  onSelect={() => openProject(p.id)}
+                  className={ITEM_CLASS}
                 >
                   <Folder className="size-4 shrink-0 text-muted-foreground" />
                   {p.title}
-                </button>
+                </CommandItem>
               ))}
-            </div>
+            </CommandGroup>
           )}
-          {results.projects.length > 0 && results.tasks.length > 0 && (
+          {isOpen && projects.length > 0 && tasks.length > 0 && (
             <div className="mx-1 h-px bg-border/50" />
           )}
-          {results.tasks.length > 0 && (
-            <div className="p-1">
-              <p className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
-                Tickets
-              </p>
-              {results.tasks.map((t) => (
-                <button
+          {isOpen && tasks.length > 0 && (
+            <CommandGroup heading="Tickets" className={GROUP_CLASS}>
+              {tasks.map((t) => (
+                <CommandItem
                   key={t.id}
-                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
-                  onMouseDown={() => {
-                    router.push(`/projects/${t.projectId}`);
-                    setQuery("");
-                    setOpen(false);
-                  }}
+                  value={`ticket-${t.id}`}
+                  onSelect={() => openProject(t.projectId)}
+                  className={ITEM_CLASS}
                 >
                   <CircleDot className="size-4 shrink-0 text-muted-foreground" />
                   {t.title}
-                </button>
+                </CommandItem>
               ))}
-            </div>
+            </CommandGroup>
           )}
-        </div>
-      )}
+        </CommandList>
+      </Command>
     </div>
   );
 }

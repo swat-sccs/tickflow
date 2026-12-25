@@ -7,19 +7,23 @@ export async function GET(request: NextRequest) {
 
   const [projects, tasks] = await Promise.all([
     prisma.project.findMany({
-      where: { title: { contains: q, mode: "insensitive" } },
-      select: { slug: true, title: true, id: true},
+      where: {
+        OR: [
+          { title: { contains: q, mode: "insensitive" } },
+          { slug: { contains: q, mode: "insensitive" } },
+        ],
+      },
+      select: { slug: true, title: true, id: true },
+      orderBy: { title: "asc" },
       take: 5,
     }),
     prisma.task.findMany({
       where: { title: { contains: q, mode: "insensitive" } },
-      select: { id: true, title: true, project: { select: { slug: true , id: true} } },
+      select: { id: true, title: true, projectId: true },
+      orderBy: { createdAt: "desc" },
       take: 5,
     }),
   ]);
 
-  return Response.json({
-    projects,
-    tasks: tasks.map((t) => ({ id: t.id, title: t.title, projectId: t.project.id })),
-  });
+  return Response.json({ projects, tasks });
 }
