@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useOptimistic, useRef, useState, useTransition } from "react";
 import { Dot, SignalHigh, SignalMedium, SignalLow } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarGroup } from "@/components/ui/avatar";
@@ -175,11 +175,13 @@ export function BoardClient({ tasks, columns }: {
   tasks: Task[];
   columns: Column[];
 }) {
-  const [grouped, setGrouped] = useState<Record<Status, Task[]>>(
-    () => Object.fromEntries(
-      columns.map(col => [col.status, tasks.filter(t => t.status === col.status)])
-    ) as Record<Status, Task[]>
+  // Moves show at once; when they finish, the board shows what the server has.
+  const [shownTasks, showMove] = useOptimistic(
+    tasks,
+    (current, move: { id: number; status: Status }) =>
+      current.map(t => (t.id === move.id ? { ...t, status: move.status } : t)),
   );
+  const [, startTransition] = useTransition();
 
   const draggedTask = useRef<Task | null>(null);
 
@@ -193,28 +195,13 @@ export function BoardClient({ tasks, columns }: {
     if (task) moveTask(task, toStatus);
   }
 
-  async function moveTask(task: Task, toStatus: Status) {
+  function moveTask(task: Task, toStatus: Status) {
     if (task.status === toStatus) return;
-    const fromStatus = task.status;
-
-    setGrouped(prev => {
-      const next = { ...prev };
-      next[fromStatus] = prev[fromStatus].filter(t => t.id !== task.id);
-      next[toStatus] = [...prev[toStatus], { ...task, status: toStatus }];
-      return next;
+    startTransition(async () => {
+      showMove({ id: task.id, status: toStatus });
+      const result = await runAction(updateTaskStatus(task.id, toStatus));
+      if (!result.ok) window.alert(result.error);
     });
-
-    const result = await runAction(updateTaskStatus(task.id, toStatus));
-    if (!result.ok) {
-      // Put the card back where it was.
-      setGrouped(prev => {
-        const next = { ...prev };
-        next[toStatus] = prev[toStatus].filter(t => t.id !== task.id);
-        next[fromStatus] = [...prev[fromStatus], task];
-        return next;
-      });
-      window.alert(result.error);
-    }
   }
 
   return (
@@ -224,7 +211,7 @@ export function BoardClient({ tasks, columns }: {
           key={col.status}
           label={col.label}
           color={col.color}
-          tasks={grouped[col.status]}
+          tasks={shownTasks.filter(t => t.status === col.status)}
           status={col.status}
           columns={columns}
           onDragStart={handleDragStart}
