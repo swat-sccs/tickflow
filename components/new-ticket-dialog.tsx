@@ -67,7 +67,11 @@ export function NewTicketDialog({
           {triggerLabel}
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent
+        className="sm:max-w-md"
+        // A stray click beside the dialog would throw away what was typed.
+        onInteractOutside={(event) => event.preventDefault()}
+      >
         <DialogHeader>
           <DialogTitle>New Ticket</DialogTitle>
         </DialogHeader>
