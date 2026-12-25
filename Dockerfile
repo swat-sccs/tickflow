@@ -3,24 +3,32 @@
 FROM oven/bun:1.5.0 AS base
 WORKDIR /app
 
-# Install dependencies first so this layer is cached between builds.
+# Install dependencies first so these layers are cached between builds.
 # The postinstall step runs `prisma generate`, which needs the config and schema.
 COPY package.json bun.lock prisma.config.ts ./
 COPY prisma ./prisma
-RUN bun install --frozen-lockfile
 
+FROM base AS build
+RUN bun install --frozen-lockfile
 COPY . .
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN bun run build && rm -rf .next/cache
+
+# The final image has no development packages, source code or build cache.
+FROM base
+ENV NODE_ENV=production
+RUN bun install --frozen-lockfile --production
+
+COPY next.config.ts healthcheck.mjs ./
+COPY public ./public
+# Next writes its runtime cache under .next, so the user below must own it.
+COPY --from=build --chown=bun:bun /app/.next ./.next
 
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN bun run build
-
-ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 
-# Run as the unprivileged user that ships with the bun image. Next writes
-# its runtime cache under .next, so that directory must be writable.
-RUN chown -R bun:bun /app/.next
+# Run as the unprivileged user that ships with the bun image.
 USER bun
 
 EXPOSE 3000
