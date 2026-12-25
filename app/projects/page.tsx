@@ -53,7 +53,11 @@ function ProjectCard(props: {
           </span>
           <span>{props.progress}% done</span>
         </div>
-        <Progress value={props.progress} className="h-1.5 w-full" />
+        <Progress
+          value={props.progress}
+          aria-label={`${props.title} progress`}
+          className="h-1.5 w-full"
+        />
       </CardFooter>
     </Card>
   );
@@ -63,6 +67,7 @@ export default async function Projects() {
   const [projects, users] = await Promise.all([
     prisma.project.findMany({
       include: { tasks: { select: { status: true } } },
+      orderBy: { id: "asc" },
     }),
     prisma.user.findMany({ select: { id: true, name: true, email: true } }),
   ]);

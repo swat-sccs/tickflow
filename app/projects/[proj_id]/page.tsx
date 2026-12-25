@@ -195,6 +195,8 @@ export default async function ProjectItem({ params }: ProjectItemProps) {
                         month: "short",
                         day: "numeric",
                         year: "numeric",
+                        // Saved as midnight UTC, whatever the server's time zone.
+                        timeZone: "UTC",
                       })
                     : "—"}
                 </TableCell>
