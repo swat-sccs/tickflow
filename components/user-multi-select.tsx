@@ -41,7 +41,12 @@ export function UserMultiSelect({
           {selected.map((u) => (
             <Badge key={u.id} variant="secondary" className="gap-1 pr-1">
               {u.name}
-              <button type="button" onClick={() => remove(u.id)} className="ml-1 rounded-full hover:bg-muted">
+              <button
+                type="button"
+                aria-label={`Remove ${u.name}`}
+                onClick={() => remove(u.id)}
+                className="ml-1 rounded-full hover:bg-muted"
+              >
                 <X className="size-3" />
               </button>
               <input type="hidden" name={name} value={u.id} />
@@ -53,6 +58,12 @@ export function UserMultiSelect({
         placeholder={placeholder}
         value={search}
         onChange={(e) => setSearch(e.target.value)}
+        onKeyDown={(e) => {
+          // Enter picks the first match instead of submitting the form.
+          if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+          e.preventDefault();
+          if (search && filtered.length > 0) add(filtered[0]);
+        }}
         autoComplete="off"
       />
       {search && filtered.length > 0 && (

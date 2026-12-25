@@ -47,6 +47,7 @@ export function NewProjectDialog({
         return;
       }
       setError(null);
+      setSelectedIcon("Globe");
       setOpen(false);
       if (result.id) router.push(`/projects/${result.id}`);
     });
@@ -91,6 +92,8 @@ export function NewProjectDialog({
                   <button
                     key={name}
                     type="button"
+                    aria-label={`${name} icon`}
+                    aria-pressed={active}
                     onClick={() => setSelectedIcon(name)}
                     className={`flex items-center justify-center rounded-md p-1.5 transition-colors ${
                       active
