@@ -8,4 +8,5 @@ export const LIMITS = {
   projectDescription: 2000,
 } as const;
 
-export const SLUG_PATTERN = "[A-Za-z0-9_-]+";
+// Browsers ignore a `pattern` whose last "-" is not escaped.
+export const SLUG_PATTERN = "[A-Za-z0-9_\\-]+";
